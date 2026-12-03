@@ -888,9 +888,13 @@ class PlayState extends MusicBeatState
 		if (updateRatingStuff != null)
 			updateRatingStuff();
 
-		for(e in [healthBar, healthBarBG, iconP1, iconP2, scoreTxt, missesTxt, accuracyTxt])
-			e.cameras = [camHUD];
-		#end
+for(e in [healthBar, healthBarBG, iconP1, iconP2, scoreTxt, missesTxt, accuracyTxt])
+    e.cameras = [camHUD];
+remove(splashHandler, true);
+remove(strumLines, true);
+add(strumLines);
+add(splashHandler);
+#end
 
 		addHitbox();
 		addMobilePad('NONE', 'P');
