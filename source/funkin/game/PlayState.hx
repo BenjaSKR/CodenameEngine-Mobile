@@ -662,14 +662,6 @@ class PlayState extends MusicBeatState
 	{
 		Note.__customNoteTypeExists = [];
 
-		// Medidor de tiempos de carga (aparece en el log como [LOAD])
-		var __tLap:Float = haxe.Timer.stamp();
-		var __lap:String->Void = function(label:String) {
-			var now:Float = haxe.Timer.stamp();
-			__loadLog('[LOAD] ' + label + ': ' + Math.round((now - __tLap) * 1000) + ' ms');
-			__tLap = now;
-		};
-
 		// SCRIPTING & DATA INITIALIZATION
 		#if REGION
 		instance = this;
@@ -708,8 +700,6 @@ class PlayState extends MusicBeatState
 		// String for when the game is paused
 		detailsPausedText = "Paused - " + detailsText;
 		#end
-
-		__lap("datos y scripts base");
 
 		// CHARACTER INITIALIZATION
 		#if REGION
@@ -757,8 +747,6 @@ class PlayState extends MusicBeatState
 		add(comboGroup);
 		#end
 
-		__lap("camara, stage y combo");
-
 		// PRECACHING
 		#if REGION
 		for(content in Paths.getFolderContent('images/game/score/', true, BOTH))
@@ -768,8 +756,6 @@ class PlayState extends MusicBeatState
 			FlxG.sound.load(Paths.sound('missnote' + Std.string(i)));
 		}
 		#end
-
-		__lap("precache (score y sonidos de fallo)");
 
 		// STRUMS & NOTES INITIALIZATION
 		#if REGION
@@ -832,13 +818,9 @@ class PlayState extends MusicBeatState
 		splashHandler = new SplashHandler();
 		add(splashHandler);
 
-		__lap("strumlines, personajes y notas");
-
 		scripts.set("SONG", SONG);
 		scripts.load();
-		__lap("scripts.load (leer y compilar scripts)");
 		scripts.call("create");
-		__lap("scripts create()");
 		#end
 
 		// HUD INITIALIZATION & CAMERA INITIALIZATION
@@ -925,10 +907,7 @@ add(splashHandler);
 
 		startingSong = true;
 
-		__lap("HUD y botones");
-
 		super.create();
-		__lap("super.create");
 
 		for(s in introSprites)
 			if (s != null)
@@ -1189,18 +1168,13 @@ add(splashHandler);
 		curSong = songData.meta.name.toLowerCase();
 		curSongID = curSong.replace(" ", "-");
 
-		var __tAudio:Float = haxe.Timer.stamp();
 		FlxG.sound.setMusic(inst = FlxG.sound.load(Assets.getMusic(Paths.inst(SONG.meta.name, difficulty, SONG.meta.instSuffix))));
-		__loadLog('[LOAD] audio inst: ' + Math.round((haxe.Timer.stamp() - __tAudio) * 1000) + ' ms');
-		__tAudio = haxe.Timer.stamp();
 
 		var vocalsPath = Paths.voices(SONG.meta.name, difficulty, SONG.meta.vocalsSuffix);
 		if (SONG.meta.needsVoices && Assets.exists(vocalsPath))
 			vocals = FlxG.sound.load(Options.streamedVocals ? Assets.getMusic(vocalsPath) : vocalsPath);
 		else
 			vocals = new FlxSound();
-
-		__loadLog('[LOAD] audio voces: ' + Math.round((haxe.Timer.stamp() - __tAudio) * 1000) + ' ms');
 
 		vocals.group = FlxG.sound.defaultMusicGroup;
 		vocals.persist = false;
@@ -2288,21 +2262,6 @@ add(splashHandler);
 	}
 
 	/**
-	 * (INTERNAL) Medidor de carga: escribe en el log y tambien en `load_times.txt`
-	 * (junto a la carpeta mods) para poder leerlo en el telefono sin PC.
-	 */
-	public static function __loadLog(msg:String):Void {
-		trace(msg);
-		#if sys
-		try {
-			var f = sys.io.File.append("load_times.txt", false);
-			f.writeString(msg + "\n");
-			f.close();
-		} catch (e) {}
-		#end
-	}
-
-	/**
 	 * (INTERNAL) Loads a song without resetting story mode/opponent mode/coop mode values.
 	 * @param name Song name
 	 * @param difficulty Chart difficulty
@@ -2314,10 +2273,7 @@ add(splashHandler);
 		seenCutscene = false;
 		deathCounter = 0;
 
-		#if sys try { sys.io.File.saveContent("load_times.txt", ""); } catch (e) {} #end
-		var __tChart:Float = haxe.Timer.stamp();
 		SONG = Chart.parse(_name, _difficulty, _variation);
-		__loadLog('[LOAD] leer chart (Chart.parse): ' + Math.round((haxe.Timer.stamp() - __tChart) * 1000) + ' ms');
 		fromMods = SONG.fromMods;
 	}
 }
