@@ -278,7 +278,9 @@ class TypedMobileButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 		labelOffsets = FlxDestroyUtil.putArray(labelOffsets);
 		labelAlphas = null;
 
-		deadZones = FlxDestroyUtil.destroyArray(deadZones);
+		// Las zonas muertas (ej. el boton de pausa) son de otros objetos y se comparten entre botones: NO se destruyen aqui,
+		// o al quitar una hitbox se destruye el boton de pausa y revienta al revisar los toques.
+		deadZones = null;
 		currentInput = null;
 		input = null;
 
@@ -391,7 +393,7 @@ class TypedMobileButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 				final worldPos:FlxPoint = button.getWorldPosition(camera, _point);
 
 				for (zone in deadZones) {
-					if (zone != null) {
+					if (zone != null && zone.exists) {
 						if (zone.overlapsPoint(worldPos, true, camera))
 							return false;
 					}
@@ -415,7 +417,7 @@ class TypedMobileButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 				final worldPos:FlxPoint = touch.getWorldPosition(camera, _point);
 
 				for (zone in deadZones) {
-					if (zone != null) {
+					if (zone != null && zone.exists) {
 						if (zone.overlapsPoint(worldPos, true, camera))
 							return false;
 					}
