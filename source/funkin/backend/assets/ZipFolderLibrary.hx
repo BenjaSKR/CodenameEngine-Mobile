@@ -102,6 +102,7 @@ class ZipFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 	}
 	public override function getImage(id:String):Image {
 		__parseAsset(id);
+		if (assets[_parsedAsset] == null) return null; // solo existe el .astc (lo carga AstcLoader)
 		return Image.fromBytes(unzip(assets[_parsedAsset]));
 	}
 
@@ -138,7 +139,17 @@ class ZipFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 	public override function exists(asset:String, type:String):Bool {
 		if(!__parseAsset(asset)) return false;
 
-		return assets[_parsedAsset] != null;
+		if (assets[_parsedAsset] != null) return true;
+
+		// "imagen.astc" reemplaza a "imagen.png": si falta el png pero existe el astc, cuenta como existente
+		// (AstcLoader, llamado desde Assets.getBitmapData, es quien lo carga).
+		if (StringTools.endsWith(_parsedAsset, ".png")) {
+			var astc:String = _parsedAsset.substr(0, _parsedAsset.length - 4) + ".astc";
+			var low:String = astc.toLowerCase();
+			if (nameMap.exists(low)) astc = nameMap.get(low);
+			return assets[astc] != null;
+		}
+		return false;
 	}
 
 	private inline function getAssetPath() {

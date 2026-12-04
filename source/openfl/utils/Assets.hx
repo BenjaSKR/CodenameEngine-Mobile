@@ -107,6 +107,24 @@ class Assets
 			}
 		}
 
+		// Si existe "imagen.astc" junto a "imagen.png", se carga directo a la GPU comprimida (sin RAM).
+		// Solo cuando se pide subir a GPU: quien necesita pixeles (pushToGPU = false) usa el PNG.
+		#if (!macro && !flash)
+		if (pushToGPU)
+		{
+			var astcBitmap:BitmapData = funkin.backend.system.AstcLoader.load(id);
+			if (astcBitmap != null)
+			{
+				if (useCache && cache.enabled)
+				{
+					cache.setBitmapData(id, astcBitmap);
+				}
+
+				return astcBitmap;
+			}
+		}
+		#end
+
 		var image = LimeAssets.getImage(id, false);
 
 		if (image != null)
@@ -446,7 +464,13 @@ class Assets
 			return false;
 		}
 		#else
-		return (bitmapData != null && #if !lime_hybrid bitmapData.image != null #else bitmapData.__handle != null #end);
+		#if !lime_hybrid
+		// Las texturas ASTC viven solo en la GPU (image == null) pero siguen siendo validas
+		return (bitmapData != null && (bitmapData.image != null
+			#if (!macro && !flash) || (bitmapData.__isValid && Std.isOfType(bitmapData, funkin.backend.system.AstcBitmapData)) #end));
+		#else
+		return (bitmapData != null && bitmapData.__handle != null);
+		#end
 		#end
 		#else
 		return true;

@@ -71,6 +71,7 @@ class ModsFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 		if (!exists(id, "IMAGE"))
 			return null;
 		var path = getAssetPath();
+		if (!__fileExistsAt(path)) return null; // solo existe el .astc (lo carga AstcLoader)
 		editedTimes[id] = FileSystem.stat(path).mtime.getTime();
 
 		var e = Image.fromFile(path);
@@ -111,8 +112,7 @@ class ModsFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 	public static function clearExistsCache():Void
 		__existsCache.clear();
 
-	function __fileExists():Bool {
-		var path = getAssetPath();
+	function __fileExistsAt(path:String):Bool {
 		var c = __existsCache.get(path);
 		if (c != null && (c == 0 || Sys.time() - c < 3.0)) return c == 0;
 		var r = FileSystem.exists(path);
@@ -120,9 +120,17 @@ class ModsFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 		return r;
 	}
 
+	function __fileExists():Bool
+		return __fileExistsAt(getAssetPath());
+
 	public override function exists(asset:String, type:String):Bool {
 		if(!__parseAsset(asset)) return false;
-		return __fileExists();
+		if (__fileExists()) return true;
+		// "imagen.astc" reemplaza a "imagen.png": si falta el png pero existe el astc, cuenta como existente
+		// (AstcLoader, llamado desde Assets.getBitmapData, es quien lo carga).
+		if (_parsedAsset.endsWith(".png"))
+			return __fileExistsAt(basePath + "/" + _parsedAsset.substr(0, _parsedAsset.length - 4) + ".astc");
+		return false;
 	}
 
 	private function getAssetPath() {
