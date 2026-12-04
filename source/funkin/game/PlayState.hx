@@ -666,7 +666,7 @@ class PlayState extends MusicBeatState
 		var __tLap:Float = haxe.Timer.stamp();
 		var __lap:String->Void = function(label:String) {
 			var now:Float = haxe.Timer.stamp();
-			trace('[LOAD] ' + label + ': ' + Math.round((now - __tLap) * 1000) + ' ms');
+			__loadLog('[LOAD] ' + label + ': ' + Math.round((now - __tLap) * 1000) + ' ms');
 			__tLap = now;
 		};
 
@@ -1191,7 +1191,7 @@ add(splashHandler);
 
 		var __tAudio:Float = haxe.Timer.stamp();
 		FlxG.sound.setMusic(inst = FlxG.sound.load(Assets.getMusic(Paths.inst(SONG.meta.name, difficulty, SONG.meta.instSuffix))));
-		trace('[LOAD] audio inst: ' + Math.round((haxe.Timer.stamp() - __tAudio) * 1000) + ' ms');
+		__loadLog('[LOAD] audio inst: ' + Math.round((haxe.Timer.stamp() - __tAudio) * 1000) + ' ms');
 		__tAudio = haxe.Timer.stamp();
 
 		var vocalsPath = Paths.voices(SONG.meta.name, difficulty, SONG.meta.vocalsSuffix);
@@ -1200,7 +1200,7 @@ add(splashHandler);
 		else
 			vocals = new FlxSound();
 
-		trace('[LOAD] audio voces: ' + Math.round((haxe.Timer.stamp() - __tAudio) * 1000) + ' ms');
+		__loadLog('[LOAD] audio voces: ' + Math.round((haxe.Timer.stamp() - __tAudio) * 1000) + ' ms');
 
 		vocals.group = FlxG.sound.defaultMusicGroup;
 		vocals.persist = false;
@@ -2288,6 +2288,21 @@ add(splashHandler);
 	}
 
 	/**
+	 * (INTERNAL) Medidor de carga: escribe en el log y tambien en `load_times.txt`
+	 * (junto a la carpeta mods) para poder leerlo en el telefono sin PC.
+	 */
+	public static function __loadLog(msg:String):Void {
+		trace(msg);
+		#if sys
+		try {
+			var f = sys.io.File.append("load_times.txt", false);
+			f.writeString(msg + "\n");
+			f.close();
+		} catch (e) {}
+		#end
+	}
+
+	/**
 	 * (INTERNAL) Loads a song without resetting story mode/opponent mode/coop mode values.
 	 * @param name Song name
 	 * @param difficulty Chart difficulty
@@ -2299,9 +2314,10 @@ add(splashHandler);
 		seenCutscene = false;
 		deathCounter = 0;
 
+		#if sys try { sys.io.File.saveContent("load_times.txt", ""); } catch (e) {} #end
 		var __tChart:Float = haxe.Timer.stamp();
 		SONG = Chart.parse(_name, _difficulty, _variation);
-		trace('[LOAD] leer chart (Chart.parse): ' + Math.round((haxe.Timer.stamp() - __tChart) * 1000) + ' ms');
+		__loadLog('[LOAD] leer chart (Chart.parse): ' + Math.round((haxe.Timer.stamp() - __tChart) * 1000) + ' ms');
 		fromMods = SONG.fromMods;
 	}
 }
