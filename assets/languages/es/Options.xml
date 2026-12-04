@@ -78,6 +78,9 @@
 		<str id="week6PixelPerfect-name">Efecto Pixel Perfect</str>
 		<str id="week6PixelPerfect-desc">Si está activado, Week 6 tendrá un efecto que alinea todos los píxeles en la pantalla.</str>
 
+		<str id="stretchFullscreen-name">Estirar a pantalla completa</str>
+		<str id="stretchFullscreen-desc">Si está activado, el juego se estira para llenar toda la pantalla sin barras negras. Nada se desacomoda en los mods, pero la imagen se ve un 25% más ancha en teléfonos alargados.</str>
+
 		<group name="AppearanceOptionsAdvanced" prefix="Advanced.">
 			<str id="antialiasing-desc">Si está desactivado, desactivará el antialiasing en todos los sprites, lo cual puede aumentar el rendimiento pero hará los visuales más pixelados.</str>
 
