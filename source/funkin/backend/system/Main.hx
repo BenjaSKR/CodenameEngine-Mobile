@@ -143,7 +143,6 @@ class Main extends Sprite
 		FlxG.fixedTimestep = false;
 
 		if (!funkin.backend.system.Controls.instance.mobileC) FlxG.scaleMode = scaleMode = new FunkinRatioScaleMode();
-		Options.applyScreenFill();
 
 		Conductor.init();
 		AudioSwitchFix.init();

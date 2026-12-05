@@ -80,8 +80,6 @@
 		<str id="week6PixelPerfect-name">Pixel Perfect Effect</str>
 		<str id="week6PixelPerfect-desc">If checked, Week 6 or other pixel stages will have a pixel perfect effect to it enabled, aligning every pixel on the screen.</str>
 
-		<str id="stretchFullscreen-name">Stretch to Fullscreen</str>
-		<str id="stretchFullscreen-desc">If checked, the game is stretched to fill the whole screen with no black bars. Nothing moves out of place in mods, but the image looks about 25% wider on tall phones.</str>
 
 		<group name="AppearanceOptionsAdvanced" prefix="Advanced.">
 			<str id="quality-name">Quality</str>

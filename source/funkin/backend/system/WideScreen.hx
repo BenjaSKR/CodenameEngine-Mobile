@@ -1,0 +1,76 @@
+package funkin.backend.system;
+
+import flixel.FlxCamera;
+import flixel.FlxG;
+
+/**
+ * Pantalla completa "real" en movil, estilo FNF Mobile, SIN romper mods.
+ *
+ * El mundo del juego sigue midiendo FlxG.width x FlxG.height (1280x720): HUD, notas, scripts y coordenadas
+ * de los mods no cambian. Lo unico que se hace es ENSANCHAR la camara del stage (camGame) hacia los lados,
+ * centrada, para que el escenario ocupe las franjas que antes eran negras. Nada se estira ni se deforma.
+ * Lo que el stage no cubra se vera vacio (el mod puede escalar su fondo para rellenar).
+ *
+ * Solo Android 9 o superior; en iOS y Android viejo queda como antes (barras negras).
+ */
+class WideScreen {
+	/** Relacion maxima de pantalla que se rellena (20:9, igual que el FNF oficial). */
+	public static var maxAspect:Float = 20 / 9;
+
+	static var cam:FlxCamera = null;
+	static var hooked:Bool = false;
+
+	/** Pixeles de juego extra (sumando los dos lados) que caben en esta pantalla. */
+	public static var extraWidth(default, null):Float = 0;
+
+	public static function isEnabled():Bool {
+		#if android
+		try {
+			var v:Int = Std.parseInt(Std.string(lime.system.System.platformVersion).split(".")[0]);
+			return v != null && v >= 9;
+		} catch (e) {
+			return false;
+		}
+		#else
+		return false;
+		#end
+	}
+
+	/** Registra la camara del stage para que se ensanche. Llamar al crear PlayState. */
+	public static function track(camera:FlxCamera):Void {
+		cam = camera;
+		if (!hooked) {
+			hooked = true;
+			FlxG.signals.gameResized.add((_, _) -> refresh());
+		}
+		refresh();
+	}
+
+	/** Deja de seguir la camara (al salir de PlayState) y la restaura. */
+	public static function untrack():Void {
+		if (cam != null && cam.exists) reset(cam);
+		cam = null;
+	}
+
+	public static function refresh():Void {
+		if (cam == null || !cam.exists || FlxG.stage == null || FlxG.scaleMode == null) return;
+		if (!isEnabled()) return;
+
+		var scaleX:Float = FlxG.scaleMode.scale.x;
+		if (scaleX <= 0) return;
+
+		var visible:Float = FlxG.stage.stageWidth / scaleX; // ancho visible en unidades de juego
+		var maxWidth:Float = FlxG.height * maxAspect;
+		extraWidth = Math.max(0, Math.min(visible, maxWidth) - FlxG.width);
+		extraWidth = Math.floor(extraWidth / 2) * 2;
+
+		cam.x = -extraWidth / 2;
+		cam.width = Std.int(FlxG.width + extraWidth);
+	}
+
+	static function reset(c:FlxCamera):Void {
+		extraWidth = 0;
+		c.x = 0;
+		c.width = FlxG.width;
+	}
+}

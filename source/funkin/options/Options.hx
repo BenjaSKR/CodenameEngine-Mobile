@@ -62,7 +62,6 @@ class Options
 	 * Si es true (solo móvil), el juego se estira para llenar toda la pantalla (sin barras negras).
 	 * No mueve nada de lugar (el juego sigue siendo 1280x720 por dentro), pero la imagen se ve más ancha.
 	 */
-	public static var stretchFullscreen:Bool = false;
 	public static var gpuOnlyBitmaps:Bool = #if (mac || web || mobile) false #else true #end; // causes issues on mac and web
 	public static var language = "en"; // default to english, Flags.DEFAULT_LANGUAGE should not modify this
 	public static var streamedMusic:Bool = false;
@@ -275,18 +274,6 @@ class Options
 		// Igual que el engine original: update y draw al mismo valor.
 		if (FlxG.updateFramerate < framerate) FlxG.drawFramerate = FlxG.updateFramerate = framerate;
 		else FlxG.updateFramerate = FlxG.drawFramerate = framerate;
-	}
-
-	/** Aplica la opción `stretchFullscreen` (solo en móvil). */
-	public static function applyScreenFill() {
-		#if mobile
-		if (stretchFullscreen)
-			FlxG.scaleMode = new flixel.system.scaleModes.FillScaleMode();
-		else if (funkin.backend.system.Main.scaleMode != null)
-			FlxG.scaleMode = funkin.backend.system.Main.scaleMode;
-		else
-			FlxG.scaleMode = new flixel.system.scaleModes.RatioScaleMode();
-		#end
 	}
 
 	public static function applyQuality() {

@@ -672,6 +672,7 @@ class PlayState extends MusicBeatState
 		(scripts = new ScriptPack("PlayState")).setParent(this);
 
 		camGame = camera;
+		#if mobile funkin.backend.system.WideScreen.track(camGame); #end
 		FlxG.cameras.add(camHUD = new HudCamera(), false);
 		camHUD.bgColor.alpha = 0;
 
@@ -1099,6 +1100,7 @@ add(splashHandler);
 	}
 
 	public override function destroy() {
+		#if mobile funkin.backend.system.WideScreen.untrack(); #end
 		var notNull = stage != null;
 		if (notNull) PlayState.instance.gameAndCharsCall("onStageDestroy", [stage]);
 		scripts.call("destroy");
