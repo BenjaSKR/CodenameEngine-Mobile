@@ -52,6 +52,11 @@ class StoryMenuState extends MusicBeatState {
 	public override function create() {
 		super.create();
 		loadXMLs();
+		// Sin semanas (no hay mod instalado) no hay nada que jugar: volver al menu principal en vez de romper.
+		if (weeks.length == 0) {
+			FlxG.switchState(new MainMenuState());
+			return;
+		}
 		persistentUpdate = persistentDraw = true;
 
 		// WEEK INFO

@@ -116,6 +116,12 @@ class FreeplayState extends MusicBeatState
 		CoolUtil.playMenuSong();
 		songList = FreeplaySonglist.get();
 		songs = songList.songs;
+		// Sin canciones (no hay mod instalado) no hay nada que jugar: volver al menu principal en vez de romper.
+		if (songs.length == 0) {
+			super.create();
+			FlxG.switchState(new MainMenuState());
+			return;
+		}
 
 		for(k=>s in songs) {
 			if (s.name == Options.freeplayLastSong) {
