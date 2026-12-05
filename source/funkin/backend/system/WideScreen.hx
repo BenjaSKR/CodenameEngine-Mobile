@@ -26,8 +26,8 @@ class WideScreen {
 	public static function isEnabled():Bool {
 		#if android
 		try {
-			var v:Int = Std.parseInt(Std.string(lime.system.System.platformVersion).split(".")[0]);
-			return v != null && v >= 9;
+			var v:Float = Std.parseFloat(Std.string(lime.system.System.platformVersion).split(".")[0]);
+			return !Math.isNaN(v) && v >= 9;
 		} catch (e) {
 			return false;
 		}
