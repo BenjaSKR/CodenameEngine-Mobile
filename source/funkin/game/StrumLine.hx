@@ -189,10 +189,56 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		notes.update(elapsed);
 	}
 
+	/**
+	 * Modo miniatura (estilo FNF Mobile para el oponente): dibuja las flechas pequenas en una esquina y NO dibuja las notas.
+	 * Es solo visual, al momento de dibujar: las posiciones, escalas y alpha reales de los strums no se tocan, asi que
+	 * los tweens y scripts (posicion, alpha, visible, camara) siguen funcionando igual.
+	 */
+	public var miniMode:Bool = false;
+	/** Escala de las posiciones relativas al inicio del strumline (0.4 = como FNF Mobile). */
+	public var miniPosScale:Float = 0.4;
+	/** Escala del tamano de cada flecha. */
+	public var miniSizeScale:Float = 0.37;
+	/** Posicion (esquina superior izquierda de la primera flecha) en pantalla. */
+	public var miniX:Float = 18;
+	public var miniY:Float = 7;
+
+	var __miniBackup:Array<Float> = [];
+
 	public override function draw() {
+		if (miniMode && startingPos != null) {
+			__drawMini();
+			return;
+		}
 		super.draw();
 		notes.cameras = cameras;
 		notes.draw();
+	}
+
+	function __drawMini() {
+		var n:Int = members.length;
+		while (__miniBackup.length < n * 4) __miniBackup.push(0);
+		for (i in 0...n) {
+			var s = members[i];
+			if (s == null) continue;
+			__miniBackup[i * 4] = s.x;
+			__miniBackup[i * 4 + 1] = s.y;
+			__miniBackup[i * 4 + 2] = s.scale.x;
+			__miniBackup[i * 4 + 3] = s.scale.y;
+			var w:Float = s.width;
+			var h:Float = s.height;
+			s.x = miniX + (s.x - startingPos.x) * miniPosScale + (w * miniSizeScale - w) * 0.5;
+			s.y = miniY + (s.y - startingPos.y) * miniPosScale + (h * miniSizeScale - h) * 0.5;
+			s.scale.set(s.scale.x * miniSizeScale, s.scale.y * miniSizeScale);
+		}
+		super.draw(); // solo las flechas, sin notas
+		for (i in 0...n) {
+			var s = members[i];
+			if (s == null) continue;
+			s.x = __miniBackup[i * 4];
+			s.y = __miniBackup[i * 4 + 1];
+			s.scale.set(__miniBackup[i * 4 + 2], __miniBackup[i * 4 + 3]);
+		}
 	}
 
 	/**
