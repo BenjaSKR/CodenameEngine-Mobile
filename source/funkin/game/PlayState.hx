@@ -1480,6 +1480,18 @@ add(splashHandler);
 		else if (health >= maxHealth && canDadDie)
 			gameOver(dad);
 
+		#if mobile
+		// Los botones del hitbox se actualizan ANTES de keyShit(): asi un toque se juzga en el MISMO frame en que llega,
+		// no en el siguiente (antes se perdia ~1 frame de latencia). Luego se desactivan para no actualizarse dos veces.
+		var __hb = (mobileManager != null) ? mobileManager.hitbox : null;
+		var __hbEarly:Bool = false;
+		if (__hb != null && __hb.exists && __hb.active) {
+			__hb.update(elapsed);
+			__hb.active = false;
+			__hbEarly = true;
+		}
+		#end
+
 		if (!inCutscene)
 			keyShit();
 
@@ -1489,6 +1501,10 @@ add(splashHandler);
 		#end
 
 		super.update(elapsed);
+
+		#if mobile
+		if (__hbEarly) __hb.active = true;
+		#end
 
 		scripts.call("postUpdate", [elapsed]);
 	}
