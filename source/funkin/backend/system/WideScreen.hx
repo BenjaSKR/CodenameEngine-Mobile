@@ -7,9 +7,9 @@ import flixel.FlxG;
  * Pantalla completa "real" en movil, estilo FNF Mobile, SIN romper mods.
  *
  * El mundo del juego sigue midiendo FlxG.width x FlxG.height (1280x720): HUD, notas, scripts y coordenadas
- * de los mods no cambian. Lo unico que se hace es ENSANCHAR la camara del stage (camGame) hacia los lados,
- * centrada, para que el escenario ocupe las franjas que antes eran negras. Nada se estira ni se deforma.
- * Lo que el stage no cubra se vera vacio (el mod puede escalar su fondo para rellenar).
+ * de los mods no cambian. Lo unico que se hace es AGRANDAR la camara del stage (camGame) con el mismo factor en ancho
+ * y alto (como 'cover'), centrada: el stage llena la pantalla igual que el original, sin deformarse. Se recorta un poco
+ * arriba y abajo; el HUD y las notas (otras camaras) no se tocan.
  *
  * Solo Android 9 o superior; en iOS y Android viejo queda como antes (barras negras).
  */
@@ -64,13 +64,12 @@ class WideScreen {
 		extraWidth = Math.max(0, Math.min(visible, maxWidth) - FlxG.width);
 		extraWidth = Math.floor(extraWidth / 2) * 2;
 
-		cam.x = -extraWidth / 2;
-		cam.width = Std.int(FlxG.width + extraWidth);
+		var m:Float = (FlxG.width + extraWidth) / FlxG.width;
+		cam.flashSprite.scaleX = cam.flashSprite.scaleY = m;
 	}
 
 	static function reset(c:FlxCamera):Void {
 		extraWidth = 0;
-		c.x = 0;
-		c.width = FlxG.width;
+		c.flashSprite.scaleX = c.flashSprite.scaleY = 1;
 	}
 }
