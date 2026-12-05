@@ -204,6 +204,8 @@ class StrumLine extends FlxTypedGroup<Strum> {
 	public var miniY:Float = 7;
 
 	var __miniBackup:Array<Float> = [];
+	// Y de reposo de las flechas la primera vez que se dibuja en miniatura (con downscroll las flechas ya estan abajo y startingPos.y no sirve de referencia)
+	var __miniRefY:Float = Math.NaN;
 
 	public override function draw() {
 		if (miniMode && startingPos != null) {
@@ -217,6 +219,7 @@ class StrumLine extends FlxTypedGroup<Strum> {
 
 	function __drawMini() {
 		var n:Int = members.length;
+		if (Math.isNaN(__miniRefY) && n > 0 && members[0] != null) __miniRefY = members[0].y;
 		while (__miniBackup.length < n * 4) __miniBackup.push(0);
 		for (i in 0...n) {
 			var s = members[i];
@@ -228,7 +231,7 @@ class StrumLine extends FlxTypedGroup<Strum> {
 			var w:Float = s.width;
 			var h:Float = s.height;
 			s.x = miniX + (s.x - startingPos.x) * miniPosScale + (w * miniSizeScale - w) * 0.5;
-			s.y = miniY + (s.y - startingPos.y) * miniPosScale + (h * miniSizeScale - h) * 0.5;
+			s.y = miniY + (s.y - __miniRefY) * miniPosScale + (h * miniSizeScale - h) * 0.5;
 			s.scale.set(s.scale.x * miniSizeScale, s.scale.y * miniSizeScale);
 		}
 		super.draw(); // solo las flechas, sin notas
