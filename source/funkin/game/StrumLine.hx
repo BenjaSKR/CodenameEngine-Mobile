@@ -231,14 +231,21 @@ class StrumLine extends FlxTypedGroup<Strum> {
 			var w:Float = s.width;
 			var h:Float = s.height;
 			s.x = miniX + (s.x - startingPos.x) * miniPosScale + (w * miniSizeScale - w) * 0.5;
-			// Si la camara es un HudCamera con downscroll, esta voltea la Y al dibujar (alterScreenPosition):
-			// se compensa para que miniY siempre sea "desde arriba de la pantalla".
+			// La camara puede voltear la Y al dibujar (HudCamera con downscroll, en cualquier momento y con cualquier script).
+			// En vez de adivinarlo, se mide: se pide la posicion en pantalla en y y en y+1; la diferencia da el sentido (+1 o -1)
+			// y con eso se coloca la flecha para que miniY siempre sea "desde arriba de la pantalla".
 			var cam:FlxCamera = (s.cameras != null && s.cameras.length > 0) ? s.cameras[0] : ((cameras != null && cameras.length > 0) ? cameras[0] : FlxG.camera);
-			var dy:Float = (s.y - __miniRefY) * miniPosScale;
-			if (cam != null && Std.isOfType(cam, HudCamera) && cast(cam, HudCamera).downscroll)
-				s.y = cam.height - h - (miniY - dy + (h * miniSizeScale - h) * 0.5);
-			else
-				s.y = miniY + dy + (h * miniSizeScale - h) * 0.5;
+			var rawY:Float = s.y;
+			var pt:FlxPoint = s.getScreenPosition(FlxPoint.get(), cam);
+			var y0:Float = pt.y;
+			s.y = rawY + 1;
+			s.getScreenPosition(pt, cam);
+			var slope:Float = pt.y - y0;
+			pt.put();
+			if (slope > -0.5 && slope < 0.5) slope = 1;
+			slope = slope > 0 ? 1 : -1;
+			var target:Float = miniY + slope * (rawY - __miniRefY) * miniPosScale + (h * miniSizeScale - h) * 0.5;
+			s.y = rawY + (target - y0) / slope;
 			s.scale.set(s.scale.x * miniSizeScale, s.scale.y * miniSizeScale);
 		}
 		super.draw(); // solo las flechas, sin notas
