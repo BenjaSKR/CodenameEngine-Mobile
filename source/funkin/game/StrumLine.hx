@@ -234,7 +234,8 @@ class StrumLine extends FlxTypedGroup<Strum> {
 			// La camara puede voltear la Y al dibujar (HudCamera con downscroll, en cualquier momento y con cualquier script).
 			// En vez de adivinarlo, se mide: se pide la posicion en pantalla en y y en y+1; la diferencia da el sentido (+1 o -1)
 			// y con eso se coloca la flecha para que miniY siempre sea "desde arriba de la pantalla".
-			var cam:FlxCamera = (s.cameras != null && s.cameras.length > 0) ? s.cameras[0] : ((cameras != null && cameras.length > 0) ? cameras[0] : FlxG.camera);
+			// Se usa la camara del STRUMLINE (la que pone el script de la cancion): la de cada flecha devuelve la camara por defecto mientras no se esta dibujando.
+			var cam:FlxCamera = (cameras != null && cameras.length > 0) ? cameras[0] : FlxG.camera;
 			var rawY:Float = s.y;
 			var pt:FlxPoint = s.getScreenPosition(FlxPoint.get(), cam);
 			var y0:Float = pt.y;
