@@ -261,7 +261,7 @@
 	<haxedef name="HXCPP_DEBUG_LINK" if="debug" />
 	<haxedef name="HXCPP_CHECK_POINTER" />
 	<!-- LTO en el enlazado (Android, no debug): .so mas pequeno y algo mas rapido; el build tarda mas. Si falla o tarda demasiado, borrar esta linea -->
-	<haxedef name="HXCPP_OPTIMIZE_LINK" if="android" unless="debug" />
+	<haxedef name="HXCPP_OPTIMIZE_LINK" if="android" unless="debug || ONLY_ARMV7" />
 	<haxedef name="HXCPP_CATCH_SEGV" />
 
 	<haxedef name="hscriptPos" /> <!-- for logging -->
