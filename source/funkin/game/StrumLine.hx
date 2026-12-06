@@ -231,7 +231,14 @@ class StrumLine extends FlxTypedGroup<Strum> {
 			var w:Float = s.width;
 			var h:Float = s.height;
 			s.x = miniX + (s.x - startingPos.x) * miniPosScale + (w * miniSizeScale - w) * 0.5;
-			s.y = miniY + (s.y - __miniRefY) * miniPosScale + (h * miniSizeScale - h) * 0.5;
+			// Si la camara es un HudCamera con downscroll, esta voltea la Y al dibujar (alterScreenPosition):
+			// se compensa para que miniY siempre sea "desde arriba de la pantalla".
+			var cam:FlxCamera = (s.cameras != null && s.cameras.length > 0) ? s.cameras[0] : ((cameras != null && cameras.length > 0) ? cameras[0] : FlxG.camera);
+			var dy:Float = (s.y - __miniRefY) * miniPosScale;
+			if (cam != null && Std.isOfType(cam, HudCamera) && cast(cam, HudCamera).downscroll)
+				s.y = cam.height - h - (miniY - dy + (h * miniSizeScale - h) * 0.5);
+			else
+				s.y = miniY + dy + (h * miniSizeScale - h) * 0.5;
 			s.scale.set(s.scale.x * miniSizeScale, s.scale.y * miniSizeScale);
 		}
 		super.draw(); // solo las flechas, sin notas
