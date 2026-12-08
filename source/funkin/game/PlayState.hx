@@ -194,6 +194,11 @@ class PlayState extends MusicBeatState
 	public var camFollow:FlxObject;
 
 	/**
+	 * Desplazamiento extra del foco de camara (evento "Camera Movement", parametros Offset X / Offset Y de la 1.1.0).
+	 */
+	public var cameraFocusOffset:FlxPoint;
+
+	/**
 	 * Previous cam follow.
 	 */
 	private static var smoothTransitionData:PlayStateTransitionData;
@@ -709,6 +714,7 @@ class PlayState extends MusicBeatState
 
 		// CAMERA FOLLOW, SCRIPTS & STAGE INITIALIZATION
 		#if REGION
+		cameraFocusOffset = FlxPoint.get();
 		camFollow = new FlxObject(0, 0, 2, 2);
 		add(camFollow);
 
@@ -1099,6 +1105,7 @@ add(splashHandler);
 	}
 
 	public override function destroy() {
+		if (cameraFocusOffset != null) { cameraFocusOffset.put(); cameraFocusOffset = null; }
 		var notNull = stage != null;
 		if (notNull) PlayState.instance.gameAndCharsCall("onStageDestroy", [stage]);
 		scripts.call("destroy");
@@ -1518,6 +1525,7 @@ add(splashHandler);
 
 	public function moveCamera() if (strumLines.members[curCameraTarget] != null) {
 		var data:CamPosData = getStrumlineCamPos(curCameraTarget);
+		if (cameraFocusOffset != null) data.pos.add(cameraFocusOffset.x, cameraFocusOffset.y);
 		if (data.amount > 0) {
 			var event = gameAndCharsEvent("onCameraMove", EventManager.get(CamMoveEvent).recycle(data.pos, strumLines.members[curCameraTarget], data.amount));
 			if (!event.cancelled)
@@ -1601,6 +1609,7 @@ add(splashHandler);
 				}
 
 				curCameraTarget = event.params[0];
+				cameraFocusOffset.set(event.params[5] == null ? 0 : event.params[5], event.params[6] == null ? 0 : event.params[6]);
 				moveCamera();
 
 				if (strumLines.members[curCameraTarget] != null) {
@@ -1663,10 +1672,16 @@ add(splashHandler);
 					cam.zoom = finalZoom;
 					if (cam == camHUD) defaultHudZoom = finalZoom;
 					else defaultCamZoom = finalZoom;
+				} else if (event.params[4] == "CLASSIC") {
+					if (cam == camHUD) defaultHudZoom = finalZoom;
+					else defaultCamZoom = finalZoom;
 				} else
 					eventsTween.set(name, FlxTween.tween(cam, {zoom: finalZoom}, (Conductor.stepCrochet / 1000) * event.params[3], {ease: CoolUtil.flxeaseFromString(event.params[4], event.params[5]), onUpdate: function(_) {
 						if (cam == camHUD) defaultHudZoom = cam.zoom;
 						else defaultCamZoom = cam.zoom;
+					}, onComplete: _ -> {
+						if (cam == camHUD) defaultHudZoom = finalZoom;
+						else defaultCamZoom = finalZoom;
 					}}));
 			case "Camera Modulo Change":
 				camZoomingInterval = event.params[0];
