@@ -26,7 +26,7 @@ class MobileUtil
 {
 	#if sys
 	public static inline function getAssetDirectory():String
-		return #if android haxe.io.Path.addTrailingSlash("/sdcard/.CodenameEngineBenja") #elseif ios lime.system.System.documentsDirectory #else Sys.getCwd() #end;
+		return #if android haxe.io.Path.addTrailingSlash("/sdcard/.CodenameEngine1.0.1") #elseif ios lime.system.System.documentsDirectory #else Sys.getCwd() #end;
 
 	#if android
 	public static inline function getCustomStoragePath():String
@@ -67,7 +67,7 @@ class MobileUtil
 	public static var currentDirectory:String;
 	public static function initDirectory():String {
 		var daPath:String = '';
-		// Almacenamiento fijo: siempre /sdcard/.CodenameEngineBenja (se ignora storagetype.txt y la opcion del menu)
+		// Almacenamiento fijo: siempre /sdcard/.CodenameEngine1.0.1 (se ignora storagetype.txt y la opcion del menu)
 		var curStorageType:String = 'EXTERNAL';
 
 		/* Put this there because I don't want to override original paths, also brokes the normal storage system */
@@ -84,17 +84,17 @@ class MobileUtil
 		 **/
 		switch(curStorageType) {
 			case 'EXTERNAL':
-				daPath = "/sdcard/.CodenameEngineBenja";
+				daPath = "/sdcard/.CodenameEngine1.0.1";
 			/* obb doesnt work and I dont wanna fix it -ArkoseLabs
 			case 'EXTERNAL_OBB':
-				daPath = "/sdcard/Android/obb/com.benjaskr.codenameengine";
+				daPath = "/sdcard/Android/obb/com.benjitaskr.lol";
 			*/
 			case 'EXTERNAL_MEDIA':
-				daPath = "/sdcard/Android/media/com.benjaskr.codenameengine";
+				daPath = "/sdcard/Android/media/com.benjitaskr.lol";
 			case 'EXTERNAL_DATA':
-				daPath = "/sdcard/Android/data/com.benjaskr.codenameengine/files";
+				daPath = "/sdcard/Android/data/com.benjitaskr.lol/files";
 			default: //technically not needed but here for safety -ArkoseLabs
-				if (daPath == null || daPath == '') daPath = "/sdcard/Android/data/com.benjaskr.codenameengine/files";
+				if (daPath == null || daPath == '') daPath = "/sdcard/Android/data/com.benjitaskr.lol/files";
 		}
 		daPath = Path.addTrailingSlash(daPath);
 		currentDirectory = daPath;

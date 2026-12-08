@@ -9,8 +9,8 @@
 
 	<app
 		title="Codename Engine Mobile" main="funkin.backend.system.Main"
-		file="CodenameEngine" packageName="com.benjaskr.codenameengine"
-		package="com.benjaskr.codenameengine"
+		file="CodenameEngine" packageName="com.benjitaskr.lol"
+		package="com.benjitaskr.lol"
 		version="1.0.1" company="Yoshman29" />
 
 	<!--
