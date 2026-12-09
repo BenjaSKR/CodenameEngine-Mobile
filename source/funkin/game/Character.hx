@@ -299,7 +299,8 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 			lastHit = Conductor.songPosition;
 	}
 
-	public inline function getCameraPosition() {
+	// Version sin asignar un FlxPoint nuevo: escribe el resultado en `out` (portado de la 1.1.0).
+	@:noCompletion public inline function __getCameraPositionInto(out:FlxPoint):FlxPoint {
 		var midpoint:FlxPoint = getMidpoint();
 		var event = EventManager.get(PointEvent).recycle(
 			midpoint.x + (isPlayer ? -100 : 150) + globalOffset.x + cameraOffset.x,
@@ -307,7 +308,11 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 		scripts.call("onGetCamPos", [event]);
 
 		midpoint.put();
-		return new FlxPoint(event.x, event.y);
+		return out.set(event.x, event.y);
+	}
+
+	public inline function getCameraPosition() {
+		return __getCameraPositionInto(new FlxPoint());
 	}
 
 	public override function destroy() {
