@@ -61,6 +61,9 @@
 	<!-- Comment this out to disable updates !-->
 	<define name="UPDATE_CHECKING" unless="web || hl || neko || debug || mobile"/>
 
+	<!-- Codigo Java propio de Android (fondo de pantalla para scripts) -->
+	<java path="building/java" if="android" />
+
 	<!-- Comment this out to disable Discord RPC !-->
 	<section if="cpp">
 		<define name="DISCORD_RPC" if="desktop"/>
