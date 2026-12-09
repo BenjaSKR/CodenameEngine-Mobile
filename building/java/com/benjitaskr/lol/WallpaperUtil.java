@@ -26,7 +26,7 @@ public class WallpaperUtil
 			Activity activity = (Activity) SDL.getContext();
 			if (activity == null) return "";
 
-			File out = new File(activity.getCacheDir(), "wallpaper.jpg");
+			File out = new File(activity.getCacheDir(), "wallpaper_16x9.jpg");
 			if (out.exists() && out.length() > 0 && (System.currentTimeMillis() - out.lastModified()) < MAX_AGE_MS)
 				return out.getAbsolutePath();
 
@@ -47,7 +47,14 @@ public class WallpaperUtil
 				d.draw(c);
 			}
 
+			// Recorte centrado a 16:9: el script del juego estira la imagen a 16:9 y un fondo vertical se veria aplastado.
 			Bitmap scaled = src;
+			int sw = src.getWidth(), sh = src.getHeight();
+			int cw = sw, ch = Math.round(sw * 9f / 16f);
+			if (ch > sh) { ch = sh; cw = Math.round(sh * 16f / 9f); }
+			if (cw != sw || ch != sh)
+				scaled = Bitmap.createBitmap(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch);
+			src = scaled;
 			int big = Math.max(src.getWidth(), src.getHeight());
 			if (big > MAX_SIDE)
 			{
