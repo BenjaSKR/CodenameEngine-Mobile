@@ -1461,11 +1461,11 @@ add(splashHandler);
 	@:dox(hide)
 	override public function update(elapsed:Float)
 	{
-		scripts.call("update", [elapsed]);
+		scripts.callOne("update", elapsed);
 
 		if (inCutscene) {
 			super.update(elapsed);
-			scripts.call("postUpdate", [elapsed]);
+			scripts.callOne("postUpdate", elapsed);
 			return;
 		}
 
@@ -1571,7 +1571,7 @@ add(splashHandler);
 		if (__hbEarly) __hb.active = true;
 		#end
 
-		scripts.call("postUpdate", [elapsed]);
+		scripts.callOne("postUpdate", elapsed);
 	}
 
 	override function draw() {
@@ -2220,14 +2220,14 @@ add(splashHandler);
 	override function stepHit(curStep:Int)
 	{
 		super.stepHit(curStep);
-		scripts.call("stepHit", [curStep]);
+		scripts.callOne("stepHit", curStep);
 	}
 
 	@:dox(hide)
 	override function measureHit(curMeasure:Int)
 	{
 		super.measureHit(curMeasure);
-		scripts.call("measureHit", [curMeasure]);
+		scripts.callOne("measureHit", curMeasure);
 	}
 
 	@:dox(hide)
@@ -2240,9 +2240,9 @@ add(splashHandler);
 				if (icon.bump != null)
 					icon.bump();
 
-		scripts.call("beatHit", [curBeat]);
+		scripts.callOne("beatHit", curBeat);
 	}
-
+	
 	public function addScript(file:String) {
 		var ext = Path.extension(file).toLowerCase();
 		if (Script.scriptExtensions.contains(ext))
