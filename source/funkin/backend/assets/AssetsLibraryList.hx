@@ -31,8 +31,19 @@ class AssetsLibraryList extends AssetLibrary {
 	public var transLib:TranslatedAssetLibrary;
 	#end
 
+	// Cache de existsSpecific (portado de la 1.1.0): evita llamadas repetidas al sistema de archivos, que en Android son lentas.
+	// Dura 6 segundos por ruta y se vacia al agregar/quitar librerias o resetear.
+	private var cacheLibraryTypePaths:Map<String, Map<String, AssetLibrary>> = [];
+	private var cacheTimeTypePaths:Map<String, Map<String, Float>> = [];
+
+	public function resetAssetPathCache() {
+		cacheLibraryTypePaths.clear();
+		cacheTimeTypePaths.clear();
+	}
+
 	public function removeLibrary(lib:AssetLibrary) {
 		if (lib != null) {
+			resetAssetPathCache();
 			libraries.remove(lib);
 			#if TRANSLATIONS_SUPPORT
 			// TODO: improve this code
@@ -54,9 +65,37 @@ class AssetsLibraryList extends AssetLibrary {
 	public function existsSpecific(id:String, type:String, source:AssetSource = BOTH) {
 		if (!id.startsWith("assets/") && existsSpecific('assets/$id', type, source))
 			return true;
+
+		final cacheKey = id + "|" + source;
+		final now = haxe.Timer.stamp();
+
+		var cacheLibraryPaths:Map<String, AssetLibrary> = cacheLibraryTypePaths.get(type);
+		var cacheTimePaths:Map<String, Float> = cacheTimeTypePaths.get(type);
+		if (cacheLibraryPaths == null) {
+			cacheLibraryTypePaths.set(type, cacheLibraryPaths = []);
+			cacheTimeTypePaths.set(type, cacheTimePaths = []);
+		}
+
+		if (cacheTimePaths.exists(cacheKey)) {
+			final safeTime = cacheTimePaths.get(cacheKey) + 6;
+			if (cacheLibraryPaths.exists(cacheKey)) {
+				if (now < safeTime) return true;
+				if (cacheLibraryPaths.get(cacheKey).exists(id, type)) {
+					cacheTimePaths.set(cacheKey, now);
+					return true;
+				}
+				cacheLibraryPaths.remove(cacheKey);
+			}
+			else if (now < safeTime)
+				return false;
+		}
+
+		cacheTimePaths.set(cacheKey, now);
+
 		for(k=>l in libraries) {
 			if (shouldSkipLib(l, source)) continue;
 			if (l.exists(id, type)) {
+				cacheLibraryPaths.set(cacheKey, l);
 				return true;
 			}
 		}
@@ -197,6 +236,7 @@ class AssetsLibraryList extends AssetLibrary {
 
 	public function reset() {
 		unloadLibraries();
+		resetAssetPathCache();
 
 		libraries = [];
 
@@ -205,6 +245,7 @@ class AssetsLibraryList extends AssetLibrary {
 	}
 
 	public function addLibrary(lib:AssetLibrary, ?tag:AssetSource, ?addTransLib:Bool = true) {
+		resetAssetPathCache();
 		libraries.insert(0, lib);
 		if (tag != null) lib.tag = tag;
 		else if (lib.tag == null) lib.tag = MODS;
