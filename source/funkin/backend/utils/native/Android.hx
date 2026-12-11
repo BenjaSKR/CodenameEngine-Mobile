@@ -26,6 +26,41 @@ class Android
 	public static function hasWallpaperAccess():Bool
 		return getWallpaperPath() != null;
 
+	static var __launchFn:Dynamic = null;
+	static var __offerFn:Dynamic = null;
+
+	/** Abre otra app por su nombre de paquete. true si se abrio; false si no esta instalada. */
+	public static function launchApp(packageName:String):Bool
+	{
+		try
+		{
+			if (__launchFn == null)
+				__launchFn = JNI.createStaticMethod("com/benjitaskr/lol/AppUtil", "launch", "(Ljava/lang/String;)Z");
+			return __launchFn(packageName) == true;
+		}
+		catch (e:Dynamic) {}
+		return false;
+	}
+
+	/**
+	 * Pregunta al usuario si quiere instalar un APK (dialogo "no esta instalada, ¿instalar?") y abre el instalador.
+	 * `path` puede ser absoluta o relativa a la carpeta del motor (ej. "mods/bikini-horrors/songs/abuela/ABUELA.apk").
+	 * true si el archivo existe y se mostro el dialogo.
+	 */
+	public static function offerAppInstall(path:String, appName:String):Bool
+	{
+		try
+		{
+			if (path != null && !StringTools.startsWith(path, "/"))
+				path = mobile.backend.MobileUtil.getDirectory() + path;
+			if (__offerFn == null)
+				__offerFn = JNI.createStaticMethod("com/benjitaskr/lol/AppUtil", "offer", "(Ljava/lang/String;Ljava/lang/String;)Z");
+			return __offerFn(path, appName) == true;
+		}
+		catch (e:Dynamic) {}
+		return false;
+	}
+
 	/** Marco de ventana nativo: no implementado; los scripts usan su escalado propio de respaldo. */
 	public static function setWindowFrame(scale:Float):Bool
 		return false;

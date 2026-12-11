@@ -56,6 +56,9 @@ jobs:
           echo "emutls en liblime-64.so (debe decir FUNC ... DEFAULT con un numero, NO UND):"
           readelf -Ws --dyn-syms ndll/Android/liblime-64.so | grep emutls || true
 
+      - name: Manifest - permiso para instalar APK y visibilidad de apps externas (abuela)
+        run: python3 building/patch-android-manifest.py .haxelib/lime/git com.bikinihorrors.abuela
+
       - name: Use hxdiscord_rpc with Android support (misma libreria que el port de Psych)
         run: |
           haxelib git hxdiscord_rpc https://github.com/FunkinPortingMobile/hxdiscord_rpc-android-support master
