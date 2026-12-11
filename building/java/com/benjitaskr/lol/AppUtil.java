@@ -1,11 +1,9 @@
 package com.benjitaskr.lol;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -74,41 +72,33 @@ public class AppUtil
 		return false;
 	}
 
-	/** Muestra "no esta instalada, ¿instalar?" y, si el usuario acepta, abre el instalador del sistema con el APK. */
+	/**
+	 * Va directo a la instalacion: sin cuadros de aviso, abre el instalador del sistema con el APK.
+	 * (La copia puede tardar unos segundos con APK grandes, por eso va en un hilo aparte.)
+	 * true si el archivo existe y se inicio la instalacion; si falta el archivo solo muestra un aviso corto.
+	 */
 	public static boolean offer(final String apkPath, final String appName)
 	{
 		final Activity a = activity();
 		if (a == null) return false;
-		final boolean exists = apkPath != null && new File(apkPath).isFile();
-
-		a.runOnUiThread(new Runnable()
+		if (apkPath == null || !new File(apkPath).isFile())
 		{
-			public void run()
+			a.runOnUiThread(new Runnable()
 			{
-				try
+				public void run()
 				{
-					AlertDialog.Builder b = new AlertDialog.Builder(a);
-					b.setTitle(appName + " no esta instalada");
-					if (exists)
-					{
-						b.setMessage("Para continuar hace falta instalar " + appName + ". ¿Instalarla ahora?");
-						b.setPositiveButton("Instalar", new DialogInterface.OnClickListener()
-						{
-							public void onClick(DialogInterface d, int w) { install(apkPath, appName); }
-						});
-						b.setNegativeButton("Cancelar", null);
-					}
-					else
-					{
-						b.setMessage("No se encontro el archivo:\n" + apkPath);
-						b.setPositiveButton("OK", null);
-					}
-					b.show();
+					try { android.widget.Toast.makeText(a, "No se encontro " + apkPath, android.widget.Toast.LENGTH_LONG).show(); }
+					catch (Throwable t) {}
 				}
-				catch (Throwable t) {}
-			}
-		});
-		return exists;
+			});
+			return false;
+		}
+
+		new Thread(new Runnable()
+		{
+			public void run() { install(apkPath, appName); }
+		}).start();
+		return true;
 	}
 
 	/** Abre el instalador de paquetes con el APK. Si falta el permiso "instalar apps desconocidas", abre esa pantalla de ajustes. */

@@ -43,9 +43,9 @@ class Android
 	}
 
 	/**
-	 * Pregunta al usuario si quiere instalar un APK (dialogo "no esta instalada, ¿instalar?") y abre el instalador.
+	 * Va directo a la instalacion del APK (sin dialogos): abre el instalador del sistema.
 	 * `path` puede ser absoluta o relativa a la carpeta del motor (ej. "mods/bikini-horrors/songs/abuela/ABUELA.apk").
-	 * true si el archivo existe y se mostro el dialogo.
+	 * true si el archivo existe y se inicio la instalacion.
 	 */
 	public static function offerAppInstall(path:String, appName:String):Bool
 	{
