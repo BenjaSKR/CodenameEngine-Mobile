@@ -55,7 +55,10 @@ final class MemoryUtil {
 	public static function clearMajor() {
 		#if cpp
 		Gc.run(true);
+		// compactar el heap tarda mucho en movil y se hace en cada cambio de state (entrar a una cancion incluido)
+		#if !(android || ios)
 		Gc.compact();
+		#end
 		#elseif hl
 		Gc.major();
 		#elseif (java || neko)

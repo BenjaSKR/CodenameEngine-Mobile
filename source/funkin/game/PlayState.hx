@@ -692,6 +692,7 @@ class PlayState extends MusicBeatState
 
 	@:dox(hide) override public function create()
 	{
+		final __loadT0 = haxe.Timer.stamp();
 		Note.__customNoteTypeExists = [];
 
 		// SCRIPTING & DATA INITIALIZATION
@@ -795,7 +796,9 @@ class PlayState extends MusicBeatState
 		strumLine = new FlxObject(0, 50, FlxG.width, 10);
 		strumLine.scrollFactor.set();
 
+		final __loadT1 = haxe.Timer.stamp();
 		generateSong(SONG);
+		final __loadT2 = haxe.Timer.stamp();
 
 		for(noteType in SONG.noteTypes) {
 			var scriptPath = Paths.script('data/notes/${noteType}');
@@ -941,6 +944,7 @@ add(splashHandler);
 		startingSong = true;
 
 		super.create();
+		trace('[LOAD] hasta generateSong: ${Std.int((__loadT1 - __loadT0) * 1000)} ms | generateSong: ${Std.int((__loadT2 - __loadT1) * 1000)} ms | resto: ${Std.int((haxe.Timer.stamp() - __loadT2) * 1000)} ms | total create: ${Std.int((haxe.Timer.stamp() - __loadT0) * 1000)} ms');
 
 		for(s in introSprites)
 			if (s != null)

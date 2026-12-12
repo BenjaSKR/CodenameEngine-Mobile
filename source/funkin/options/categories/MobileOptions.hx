@@ -41,6 +41,9 @@ class MobileOptions extends TreeMenuScreen
 	public function new()
 	{
 		super('optionsTree.mobile-name', 'optionsTree.mobile-name', 'MobileOptions.', ['LEFT_FULL', 'A_B']);
+		// Opciones OCULTAS (no eliminadas): extra buttons, hitbox design, hitbox mode y hitbox position.
+		// Los mods ya definen sus hitboxes por JSON/script; para volver a mostrarlas, quita este comentario.
+		/*
 		HitboxModes = mergeAllTextsNamed("assets/mobile/Hitbox/HitboxModes/hitboxModeList.txt");
 		if ((HitboxModes == null))
 			HitboxModes = ["Normal"];
@@ -50,6 +53,7 @@ class MobileOptions extends TreeMenuScreen
 			["No Gradient", "No Gradient (Old)", "Gradient"], 'hitboxType'));
 		add(new ArrayOption(getNameID('hitboxMode'), getDescID('hitboxMode'), HitboxModes, HitboxModes, 'hitboxMode'));
 		add(new Checkbox(getNameID('hitboxPos'), getDescID('hitboxPos'), "hitboxPos"));
+		*/
 		add(new NumOption(getNameID('hitboxAlpha'), getDescID('hitboxAlpha'), 0.0, 1.0, 0.1, "hitboxAlpha", (alpha:Float) ->
 		{
 			var hb = MusicBeatState.instance.mobileManager.hitbox;

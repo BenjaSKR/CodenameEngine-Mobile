@@ -89,16 +89,27 @@ class ModsFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 	public inline function getFiles(folder:String):Array<String>
 		return __getFiles(folder, false);
 
+	// Cache de listados de carpeta (readDirectory + un isDirectory por entrada es muy lento en /sdcard y el
+	// PlayState escanea las mismas carpetas varias veces al cargar). Una sola pasada guarda archivos y carpetas;
+	// caduca a los 3 s y se vacia junto con la cache de exists (cambio de state / recarga de mods).
+	static var __dirCache:Map<String, {t:Float, files:Array<String>, folders:Array<String>}> = [];
+
 	public function __getFiles(folder:String, folders:Bool = false) {
 		if (!folder.endsWith("/")) folder += "/";
 		if (!__parseAsset(folder)) return [];
 		var path = getAssetPath();
+		var now = Sys.time();
+		var c = __dirCache.get(path);
+		if (c != null && now - c.t < 3.0)
+			return (folders ? c.folders : c.files).copy();
 		try {
-			var result:Array<String> = [];
+			var files:Array<String> = [];
+			var dirs:Array<String> = [];
 			for(e in FileSystem.readDirectory(path))
-				if (FileSystem.isDirectory('$path$e') == folders)
-					result.push(e);
-			return result;
+				if (FileSystem.isDirectory('$path$e')) dirs.push(e);
+				else files.push(e);
+			__dirCache.set(path, {t: now, files: files, folders: dirs});
+			return (folders ? dirs : files).copy();
 		} catch(e) {
 			// woops!!
 		}
@@ -109,8 +120,10 @@ class ModsFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 	// proximo cambio de state. Negativos: ademas caducan a los 3 s por si un script crea el archivo.
 	static var __existsCache:Map<String, Float> = [];
 
-	public static function clearExistsCache():Void
+	public static function clearExistsCache():Void {
 		__existsCache.clear();
+		__dirCache.clear();
+	}
 
 	function __fileExistsAt(path:String):Bool {
 		var c = __existsCache.get(path);
