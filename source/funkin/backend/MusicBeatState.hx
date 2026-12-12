@@ -350,6 +350,12 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		if(Flags.DISABLE_TRANSITIONS)
 			return true;
 
+		// Movil: entrar a una cancion sin la animacion de transicion (ahorra ~1s, como en 1.1.0)
+		#if (android || ios)
+		if (nextState is funkin.game.PlayState && !(subState is MusicBeatTransition))
+			skipTransOut = skipTransIn = true;
+		#end
+
 		if (skipTransOut || (subState is MusicBeatTransition && cast(subState, MusicBeatTransition).newState != null))
 			return true;
 		startTransition(e.substate);
