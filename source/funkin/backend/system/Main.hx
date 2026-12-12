@@ -73,7 +73,7 @@ class Main extends Sprite
 		MobileUtil.waitForStorageAccess();
 		MobileUtil.initDirectory();
 		#end
-		Sys.setCwd(MobileUtil.getAssetDirectory());
+		try Sys.setCwd(MobileUtil.getAssetDirectory()) catch (e:Dynamic) trace('setCwd fallo: $e');
 		//Sys.setCwd(haxe.io.Path.addTrailingSlash(MobileUtil.getDirectory()));
 		MobileUtil.copyAssets();
 		#end

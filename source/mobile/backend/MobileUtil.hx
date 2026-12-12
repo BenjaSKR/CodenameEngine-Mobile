@@ -99,17 +99,9 @@ class MobileUtil
 		daPath = Path.addTrailingSlash(daPath);
 		currentDirectory = daPath;
 
-		try
-		{
-			if (!FileSystem.exists(MobileUtil.getAssetDirectory()))
-				FileSystem.createDirectory(MobileUtil.getAssetDirectory());
-		}
-		catch (e:Dynamic)
-		{
-			Application.current.window.alert("Looks like you doesn't have directory named\n" + MobileUtil.getAssetDirectory() +
-			"\nBut maybe this couldn't be right, android loves to give errors like this\nPress OK & let's see what happens\nCurrent Error You Got:\n" + e, "Warning!");
-			//lime.system.System.exit(1);
-		}
+		// Primer arranque: la carpeta no existe y /sdcard puede tardar en aceptar la escritura justo despues de dar
+		// el permiso, asi que se crea con reintentos (si no, setCwd fallaba y la app se cerraba).
+		ensureDirectory(MobileUtil.getAssetDirectory());
 
 		try
 		{
@@ -124,6 +116,34 @@ class MobileUtil
 		}
 
 		return daPath;
+	}
+
+	/** Crea la carpeta (y sus padres) reintentando unos segundos. Devuelve si existe al final. */
+	public static function ensureDirectory(path:String, maxSeconds:Float = 8):Bool
+	{
+		var clean = haxe.io.Path.removeTrailingSlashes(path);
+		var start = Sys.time();
+		while (true)
+		{
+			try
+			{
+				if (FileSystem.exists(clean) && FileSystem.isDirectory(clean)) return true;
+				var parts = clean.split("/");
+				var cur = "";
+				for (part in parts)
+				{
+					if (part == "") { cur += "/"; continue; }
+					cur = (cur == "/" ? "/" : cur + "/") + part;
+					if (!FileSystem.exists(cur)) FileSystem.createDirectory(cur);
+				}
+				if (FileSystem.exists(clean)) return true;
+			}
+			catch (e:Dynamic) {}
+			if (Sys.time() - start > maxSeconds) break;
+			Sys.sleep(0.25);
+		}
+		trace('No se pudo crear la carpeta $clean');
+		return false;
 	}
 
 	/**
