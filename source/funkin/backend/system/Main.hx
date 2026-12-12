@@ -202,6 +202,7 @@ class Main extends Sprite
 	}
 
 	private static function onStateSwitch() {
+		LoadLog.mark('hasta-preStateSwitch(new PlayState)');
 	  if (!funkin.backend.system.Controls.instance.mobileC)
 		scaleMode.resetSize();
 	}
@@ -215,6 +216,7 @@ class Main extends Sprite
 	}
 
 	private static function onStateSwitchPost() {
+		LoadLog.mark('destroy-state-viejo');
 		// manual asset clearing since base openfl one does'nt clear lime one
 		// does'nt clear bitmaps since flixel fork does it auto
 
@@ -228,7 +230,15 @@ class Main extends Sprite
 			openfl.display3D.utils.UInt8Buff._pools.clear();
 		}
 
-		MemoryUtil.clearMajor();
+		LoadLog.mark('uint8-pools');
+
+		// En movil, el GC completo al entrar a PlayState costaba ~1s en cada carga; se omite ahi
+		// (al salir de la cancion y en los demas menus si se sigue haciendo).
+		#if (android || ios)
+		if (!(FlxG.state is funkin.game.PlayState))
+		#end
+			MemoryUtil.clearMajor();
+		LoadLog.mark('gc-completo');
 	}
 
 	public static var noCwdFix:Bool = false;
