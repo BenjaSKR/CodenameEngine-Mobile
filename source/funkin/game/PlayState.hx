@@ -1216,14 +1216,17 @@ add(splashHandler);
 		curSong = songData.meta.name.toLowerCase();
 		curSongID = curSong.replace(" ", "-");
 
+		LoadLog.mark('gs:eventos');
 		FlxG.sound.setMusic(inst = FlxG.sound.load(Assets.getMusic(Paths.inst(SONG.meta.name, difficulty, SONG.meta.instSuffix))));
 
+		LoadLog.mark('gs:inst(decodificar audio)');
 		var vocalsPath = Paths.voices(SONG.meta.name, difficulty, SONG.meta.vocalsSuffix);
 		if (SONG.meta.needsVoices && Assets.exists(vocalsPath))
 			vocals = FlxG.sound.load(Options.streamedVocals ? Assets.getMusic(vocalsPath) : vocalsPath);
 		else
 			vocals = new FlxSound();
 
+		LoadLog.mark('gs:voces');
 		vocals.group = FlxG.sound.defaultMusicGroup;
 		vocals.persist = false;
 
