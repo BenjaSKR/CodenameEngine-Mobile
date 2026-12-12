@@ -131,29 +131,18 @@ class MobileUtil
 	 */
 	public static function getPermissions():Void
 	{
-		#if android
-		if (hasStorageAccess()) return;
-		if (AndroidVersion.SDK_INT >= 30)
-		{
-			// Android 11+: solo hace falta "acceso a todos los archivos". Pedir ademas los permisos de medios abria
-			// dos pantallas a la vez y provocaba el cierre del primer arranque.
-			AndroidSettings.requestSetting('MANAGE_APP_ALL_FILES_ACCESS_PERMISSION');
-		}
+		if (AndroidVersion.SDK_INT >= AndroidVersionCode.TIRAMISU)
+			AndroidPermissions.requestPermissions([
+				'READ_MEDIA_IMAGES',
+				'READ_MEDIA_VIDEO',
+				'READ_MEDIA_AUDIO',
+				'READ_MEDIA_VISUAL_USER_SELECTED'
+			]);
 		else
 			AndroidPermissions.requestPermissions(['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']);
-		#end
-	}
 
-	/** true si ya se puede leer/escribir en /sdcard. */
-	public static function hasStorageAccess():Bool
-	{
-		#if android
-		if (AndroidVersion.SDK_INT >= 30) return AndroidEnvironment.isExternalStorageManager();
-		var g = AndroidPermissions.getGrantedPermissions();
-		return g != null && (g.contains("android.permission.WRITE_EXTERNAL_STORAGE") || g.contains("WRITE_EXTERNAL_STORAGE"));
-		#else
-		return true;
-		#end
+		if (!AndroidEnvironment.isExternalStorageManager())
+			AndroidSettings.requestSetting('MANAGE_APP_ALL_FILES_ACCESS_PERMISSION');
 	}
 
 	/**
