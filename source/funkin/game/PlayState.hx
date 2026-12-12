@@ -692,7 +692,6 @@ class PlayState extends MusicBeatState
 
 	@:dox(hide) override public function create()
 	{
-		LoadLog.mark('cambio-de-state(hasta create)');
 		Note.__customNoteTypeExists = [];
 
 		// SCRIPTING & DATA INITIALIZATION
@@ -703,7 +702,6 @@ class PlayState extends MusicBeatState
 		PauseSubState.script = Flags.DEFAULT_PAUSE_SCRIPT;
 		GameOverSubstate.script = Flags.DEFAULT_GAMEOVER_SCRIPT;
 		(scripts = new ScriptPack("PlayState")).setParent(this);
-		LoadLog.mark('init-scriptpack');
 
 		camGame = camera;
 		FlxG.cameras.add(camHUD = new HudCamera(), false);
@@ -719,9 +717,7 @@ class PlayState extends MusicBeatState
 
 		scrollSpeed = SONG.scrollSpeed;
 
-		LoadLog.mark('init-camaras+song');
 		Conductor.setupSong(SONG);
-		LoadLog.mark('conductor.setupSong');
 
 		detailsText = isStoryMode ? ("Story Mode: " + storyWeek.name) : "Freeplay";
 
@@ -733,12 +729,10 @@ class PlayState extends MusicBeatState
 		if (Assets.exists(cutscenePath)) cutscene = cutscenePath;
 		if (Assets.exists(endCutscenePath)) endCutscene = endCutscenePath;
 
-		LoadLog.mark('cutscene-exists');
 		// String for when the game is paused
 		detailsPausedText = "Paused - " + detailsText;
 		#end
 
-		LoadLog.mark('scripting-init');
 		// CHARACTER INITIALIZATION
 		#if REGION
 		comboGroup = new RotatingSpriteGroup(FlxG.width * 0.55, (FlxG.height * 0.5) - 60);
@@ -786,7 +780,6 @@ class PlayState extends MusicBeatState
 		add(comboGroup);
 		#end
 
-		LoadLog.mark('stage+eventscripts');
 		// PRECACHING
 		#if REGION
 		for(content in Paths.getFolderContent('images/game/score/', true, BOTH))
@@ -802,9 +795,7 @@ class PlayState extends MusicBeatState
 		strumLine = new FlxObject(0, 50, FlxG.width, 10);
 		strumLine.scrollFactor.set();
 
-		LoadLog.mark('precache');
 		generateSong(SONG);
-		LoadLog.mark('generateSong');
 
 		for(noteType in SONG.noteTypes) {
 			var scriptPath = Paths.script('data/notes/${noteType}');
@@ -860,12 +851,9 @@ class PlayState extends MusicBeatState
 		splashHandler = new SplashHandler();
 		add(splashHandler);
 
-		LoadLog.mark('strumlines+characters');
 		scripts.set("SONG", SONG);
 		scripts.load();
-		LoadLog.mark('scripts.load');
 		scripts.call("create");
-		LoadLog.mark('scripts.create');
 		#end
 
 		// HUD INITIALIZATION & CAMERA INITIALIZATION
@@ -953,7 +941,6 @@ add(splashHandler);
 		startingSong = true;
 
 		super.create();
-		LoadLog.mark('hud+camera+hitbox');
 
 		for(s in introSprites)
 			if (s != null)
@@ -962,7 +949,6 @@ add(splashHandler);
 		for(s in introSounds)
 			if (s != null)
 				FlxG.sound.load(Paths.sound(s));
-		LoadLog.finish();
 
 		if (chartingMode) {
 			WindowUtils.prefix = Charter.undos.unsaved ? Flags.UNDO_PREFIX : "";
@@ -1216,17 +1202,14 @@ add(splashHandler);
 		curSong = songData.meta.name.toLowerCase();
 		curSongID = curSong.replace(" ", "-");
 
-		LoadLog.mark('gs:eventos');
 		FlxG.sound.setMusic(inst = FlxG.sound.load(Assets.getMusic(Paths.inst(SONG.meta.name, difficulty, SONG.meta.instSuffix))));
 
-		LoadLog.mark('gs:inst(decodificar audio)');
 		var vocalsPath = Paths.voices(SONG.meta.name, difficulty, SONG.meta.vocalsSuffix);
 		if (SONG.meta.needsVoices && Assets.exists(vocalsPath))
 			vocals = FlxG.sound.load(Options.streamedVocals ? Assets.getMusic(vocalsPath) : vocalsPath);
 		else
 			vocals = new FlxSound();
 
-		LoadLog.mark('gs:voces');
 		vocals.group = FlxG.sound.defaultMusicGroup;
 		vocals.persist = false;
 
@@ -2392,10 +2375,8 @@ add(splashHandler);
 		seenCutscene = false;
 		deathCounter = 0;
 
-		LoadLog.begin(_name + " (" + _difficulty + ")");
 		SONG = Chart.parse(_name, _difficulty, _variation);
 		fromMods = SONG.fromMods;
-		LoadLog.mark('chart.parse');
 	}
 }
 
