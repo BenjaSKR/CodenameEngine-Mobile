@@ -692,7 +692,6 @@ class PlayState extends MusicBeatState
 
 	@:dox(hide) override public function create()
 	{
-		final __loadT0 = haxe.Timer.stamp();
 		Note.__customNoteTypeExists = [];
 
 		// SCRIPTING & DATA INITIALIZATION
@@ -734,6 +733,7 @@ class PlayState extends MusicBeatState
 		detailsPausedText = "Paused - " + detailsText;
 		#end
 
+		LoadLog.mark('scripting-init');
 		// CHARACTER INITIALIZATION
 		#if REGION
 		comboGroup = new RotatingSpriteGroup(FlxG.width * 0.55, (FlxG.height * 0.5) - 60);
@@ -781,6 +781,7 @@ class PlayState extends MusicBeatState
 		add(comboGroup);
 		#end
 
+		LoadLog.mark('stage+eventscripts');
 		// PRECACHING
 		#if REGION
 		for(content in Paths.getFolderContent('images/game/score/', true, BOTH))
@@ -796,9 +797,9 @@ class PlayState extends MusicBeatState
 		strumLine = new FlxObject(0, 50, FlxG.width, 10);
 		strumLine.scrollFactor.set();
 
-		final __loadT1 = haxe.Timer.stamp();
+		LoadLog.mark('precache');
 		generateSong(SONG);
-		final __loadT2 = haxe.Timer.stamp();
+		LoadLog.mark('generateSong');
 
 		for(noteType in SONG.noteTypes) {
 			var scriptPath = Paths.script('data/notes/${noteType}');
@@ -854,9 +855,12 @@ class PlayState extends MusicBeatState
 		splashHandler = new SplashHandler();
 		add(splashHandler);
 
+		LoadLog.mark('strumlines+characters');
 		scripts.set("SONG", SONG);
 		scripts.load();
+		LoadLog.mark('scripts.load');
 		scripts.call("create");
+		LoadLog.mark('scripts.create');
 		#end
 
 		// HUD INITIALIZATION & CAMERA INITIALIZATION
@@ -944,7 +948,7 @@ add(splashHandler);
 		startingSong = true;
 
 		super.create();
-		trace('[LOAD] hasta generateSong: ${Std.int((__loadT1 - __loadT0) * 1000)} ms | generateSong: ${Std.int((__loadT2 - __loadT1) * 1000)} ms | resto: ${Std.int((haxe.Timer.stamp() - __loadT2) * 1000)} ms | total create: ${Std.int((haxe.Timer.stamp() - __loadT0) * 1000)} ms');
+		LoadLog.mark('hud+camera+hitbox');
 
 		for(s in introSprites)
 			if (s != null)
@@ -953,6 +957,7 @@ add(splashHandler);
 		for(s in introSounds)
 			if (s != null)
 				FlxG.sound.load(Paths.sound(s));
+		LoadLog.finish();
 
 		if (chartingMode) {
 			WindowUtils.prefix = Charter.undos.unsaved ? Flags.UNDO_PREFIX : "";
@@ -2379,8 +2384,10 @@ add(splashHandler);
 		seenCutscene = false;
 		deathCounter = 0;
 
+		LoadLog.begin(_name + " (" + _difficulty + ")");
 		SONG = Chart.parse(_name, _difficulty, _variation);
 		fromMods = SONG.fromMods;
+		LoadLog.mark('chart.parse');
 	}
 }
 

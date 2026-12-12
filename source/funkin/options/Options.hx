@@ -20,7 +20,8 @@ class Options
 	/**
 	 * MOBILE SETTINGS
 	 */
-	public static var extraButtons:Int = 2;
+	/** Siempre 0: el modo de botones extra esta desactivado (se fuerza al cargar y FunkinHitbox lo ignora). */
+	public static var extraButtons:Int = 0;
 	public static var hitboxPos:Bool = false;
 	public static var storageType:String = "EXTERNAL";
 	public static var controlsAlpha:Float = FlxG.onMobile ? 0.6 : 0;
@@ -229,6 +230,7 @@ class Options
 		if (__save == null) __save = new FlxSave();
 		__save.bind(name, path);
 		__load();
+		extraButtons = 0; // desactivado para siempre (aunque el guardado tenga otro valor)
 
 		if (!__eventAdded) {
 			Lib.application.onExit.add(function(i:Int) {

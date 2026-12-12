@@ -8,6 +8,8 @@ import openfl.geom.Matrix;
 import flixel.util.FlxColor;
 
 class FunkinHitbox extends Hitbox {
+	/** Botones extra desactivados para siempre: ningun ajuste, guardado o script puede activarlos. */
+	static inline final EXTRA_BUTTONS:Int = 0;
 	public var currentMode:String;
 	public var showHints:Bool;
 	public function new(?mode:String, ?showHints:Bool):Void
@@ -23,15 +25,15 @@ class FunkinHitbox extends Hitbox {
 		var currentHint = MobileConfig.hitboxModes.get(Custom).hints;
 		if (MobileConfig.hitboxModes.get(Custom).none != null)
 			currentHint = MobileConfig.hitboxModes.get(Custom).none;
-		if (Options.extraButtons == 1 && MobileConfig.hitboxModes.get(Custom).single != null)
+		if (EXTRA_BUTTONS == 1 && MobileConfig.hitboxModes.get(Custom).single != null)
 			currentHint = MobileConfig.hitboxModes.get(Custom).single;
-		if (Options.extraButtons == 2 && MobileConfig.hitboxModes.get(Custom).double != null)
+		if (EXTRA_BUTTONS == 2 && MobileConfig.hitboxModes.get(Custom).double != null)
 			currentHint = MobileConfig.hitboxModes.get(Custom).double;
-		if (Options.extraButtons == 3 && MobileConfig.hitboxModes.get(Custom).triple != null)
+		if (EXTRA_BUTTONS == 3 && MobileConfig.hitboxModes.get(Custom).triple != null)
 			currentHint = MobileConfig.hitboxModes.get(Custom).triple;
-		if (Options.extraButtons == 4 && MobileConfig.hitboxModes.get(Custom).quad != null)
+		if (EXTRA_BUTTONS == 4 && MobileConfig.hitboxModes.get(Custom).quad != null)
 			currentHint = MobileConfig.hitboxModes.get(Custom).quad;
-		if (Options.extraButtons != 0 && MobileConfig.hitboxModes.get(Custom).hints != null)
+		if (EXTRA_BUTTONS != 0 && MobileConfig.hitboxModes.get(Custom).hints != null)
 			currentHint = MobileConfig.hitboxModes.get(Custom).hints;
 
 		for (buttonData in currentHint)
@@ -61,11 +63,11 @@ class FunkinHitbox extends Hitbox {
 				if (buttonData.topReturnKey != null) buttonReturn = buttonData.topReturnKey;
 			}
 
-			if (Options.extraButtons == 0 && buttonData.extraKeyMode == 0 ||
-			   Options.extraButtons == 1 && buttonData.extraKeyMode == 1 ||
-			   Options.extraButtons == 2 && buttonData.extraKeyMode == 2 ||
-			   Options.extraButtons == 3 && buttonData.extraKeyMode == 3 ||
-			   Options.extraButtons == 4 && buttonData.extraKeyMode == 4 ||
+			if (EXTRA_BUTTONS == 0 && buttonData.extraKeyMode == 0 ||
+			   EXTRA_BUTTONS == 1 && buttonData.extraKeyMode == 1 ||
+			   EXTRA_BUTTONS == 2 && buttonData.extraKeyMode == 2 ||
+			   EXTRA_BUTTONS == 3 && buttonData.extraKeyMode == 3 ||
+			   EXTRA_BUTTONS == 4 && buttonData.extraKeyMode == 4 ||
 			   buttonData.extraKeyMode == null)
 			{
 				addButton = true;
