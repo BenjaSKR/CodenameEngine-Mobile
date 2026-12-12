@@ -101,6 +101,10 @@ class MobileUtil
 
 		// Primer arranque: la carpeta no existe y /sdcard puede tardar en aceptar la escritura justo despues de dar
 		// el permiso, asi que se crea con reintentos (si no, setCwd fallaba y la app se cerraba).
+		// OJO: ModsFolder (variables estaticas) llama a getDirectory() al iniciar la clase, ANTES de tener permisos.
+		// Sin acceso a /sdcard no se crea nada (antes esto bloqueaba el arranque ~8 s y Android cerraba la app).
+		// Main vuelve a llamar a initDirectory() cuando ya hay permiso.
+		if (!hasStorageAccess()) return daPath;
 		ensureDirectory(MobileUtil.getAssetDirectory());
 
 		try
@@ -119,7 +123,7 @@ class MobileUtil
 	}
 
 	/** Crea la carpeta (y sus padres) reintentando unos segundos. Devuelve si existe al final. */
-	public static function ensureDirectory(path:String, maxSeconds:Float = 8):Bool
+	public static function ensureDirectory(path:String, maxSeconds:Float = 3):Bool
 	{
 		var clean = haxe.io.Path.removeTrailingSlashes(path);
 		var start = Sys.time();
