@@ -67,14 +67,34 @@ class Main extends Sprite
 
 		instance = this;
 
+		#if android
+		// Pedir permisos SIN bloquear el hilo del juego: si se queda dormido mientras Android abre la pantalla de
+		// permisos, SDL no puede procesar el "pause" y el sistema cierra la app (cierre en el primer arranque).
+		MobileUtil.getPermissions();
+		if (!MobileUtil.hasStorageAccess()) {
+			__permWaitStart = Sys.time();
+			addEventListener(openfl.events.Event.ENTER_FRAME, __waitPermissions);
+			return;
+		}
+		#end
+		__finishInit();
+	}
+
+	#if android
+	var __permWaitStart:Float = 0;
+	function __waitPermissions(_) {
+		if (!MobileUtil.hasStorageAccess() && Sys.time() - __permWaitStart < 600) return;
+		removeEventListener(openfl.events.Event.ENTER_FRAME, __waitPermissions);
+		__finishInit();
+	}
+	#end
+
+	function __finishInit() {
 		#if mobile
 		#if android
-		MobileUtil.getPermissions();
-		MobileUtil.waitForStorageAccess();
 		MobileUtil.initDirectory();
 		#end
 		Sys.setCwd(MobileUtil.getAssetDirectory());
-		//Sys.setCwd(haxe.io.Path.addTrailingSlash(MobileUtil.getDirectory()));
 		MobileUtil.copyAssets();
 		#end
 		CrashHandler.init();
