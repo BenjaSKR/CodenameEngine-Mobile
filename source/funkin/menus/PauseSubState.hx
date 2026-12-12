@@ -131,7 +131,7 @@ class PauseSubState extends MusicBeatSubstate
 		pauseScript.call("postCreate");
 		game.updateDiscordPresence();
 
-		addMobilePad('LEFT_FULL', 'A_B');
+		addMobilePad('LEFT_FULL', 'A');
 		addMobilePadCamera();
 	}
 
@@ -214,7 +214,7 @@ class PauseSubState extends MusicBeatSubstate
 		persistentUpdate = true;
 		super.closeSubState();
 		removeMobilePad();
-		addMobilePad('LEFT_FULL', 'A_B');
+		addMobilePad('LEFT_FULL', 'A');
 		addMobilePadCamera();
 	}
 
