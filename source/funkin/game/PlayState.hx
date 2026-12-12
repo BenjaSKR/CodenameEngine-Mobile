@@ -692,6 +692,7 @@ class PlayState extends MusicBeatState
 
 	@:dox(hide) override public function create()
 	{
+		LoadLog.mark('cambio-de-state(hasta create)');
 		Note.__customNoteTypeExists = [];
 
 		// SCRIPTING & DATA INITIALIZATION
@@ -702,6 +703,7 @@ class PlayState extends MusicBeatState
 		PauseSubState.script = Flags.DEFAULT_PAUSE_SCRIPT;
 		GameOverSubstate.script = Flags.DEFAULT_GAMEOVER_SCRIPT;
 		(scripts = new ScriptPack("PlayState")).setParent(this);
+		LoadLog.mark('init-scriptpack');
 
 		camGame = camera;
 		FlxG.cameras.add(camHUD = new HudCamera(), false);
@@ -717,7 +719,9 @@ class PlayState extends MusicBeatState
 
 		scrollSpeed = SONG.scrollSpeed;
 
+		LoadLog.mark('init-camaras+song');
 		Conductor.setupSong(SONG);
+		LoadLog.mark('conductor.setupSong');
 
 		detailsText = isStoryMode ? ("Story Mode: " + storyWeek.name) : "Freeplay";
 
@@ -729,6 +733,7 @@ class PlayState extends MusicBeatState
 		if (Assets.exists(cutscenePath)) cutscene = cutscenePath;
 		if (Assets.exists(endCutscenePath)) endCutscene = endCutscenePath;
 
+		LoadLog.mark('cutscene-exists');
 		// String for when the game is paused
 		detailsPausedText = "Paused - " + detailsText;
 		#end
