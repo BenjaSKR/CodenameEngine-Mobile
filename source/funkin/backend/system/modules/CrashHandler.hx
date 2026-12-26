@@ -14,6 +14,10 @@ import sys.io.File;
 #end
 
 final class CrashHandler {
+	/** Pila de llamadas capturada en el manejador de errores criticos (null object reference, etc.). */
+	static var __critStack:Array<StackItem> = null;
+	static var __critMsg:String = null;
+
 	public static function init():Void {
 		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onUncaughtError);
 		#if cpp
@@ -37,6 +41,7 @@ final class CrashHandler {
 			m = '${err.text}';
 		}
 		var stack = haxe.CallStack.exceptionStack();
+		if ((stack == null || stack.length == 0) && __critStack != null) stack = __critStack;
 		var stackBuffer = new StringBuf();
 		for(e in stack) {
 			switch(e) {
@@ -62,7 +67,12 @@ final class CrashHandler {
 			if (!FileSystem.exists('crash'))
 				FileSystem.createDirectory('crash');
 
-			File.saveContent('crash/' + Date.now().toString().replace(' ', '-').replace(':', "'") + '.txt', '$m\n$stackLabel');
+			var report:String = '$m\n$stackLabel';
+			if (stackLabel.length == 0) report += '(sin pila de llamadas: compilado sin HXCPP_STACK_TRACE)\n';
+			#if mobile
+			report += '\n----- ultimas lineas del log -----\n' + funkin.backend.system.Logs.recent.join('\n') + '\n';
+			#end
+			File.saveContent('crash/' + Date.now().toString().replace(' ', '-').replace(':', "'") + '.txt', report);
 		}
 		catch (e:haxe.Exception)
 			trace('Couldn\'t save error message. (${e.message})');
@@ -87,6 +97,8 @@ final class CrashHandler {
 	#if (cpp || hl)
 	private static function onError(message:Dynamic):Void
 	{
+		// la pila hay que guardarla AQUI: al relanzar el error con throw ya se pierde
+		try { __critStack = haxe.CallStack.callStack(); } catch (e:Dynamic) {}
 		throw Std.string(message);
 	}
 	#end

@@ -9,6 +9,10 @@ import haxe.Log;
 final class Logs {
 	private static var __showing:Bool = false;
 
+	/** Ultimas lineas del log (para volcarlas en el archivo de crash, ya que en el movil no hay consola). */
+	public static var recent:Array<String> = [];
+	public static inline var RECENT_MAX:Int = 150;
+
 	public static var nativeTrace = Log.trace;
 	public static function init() {
 		Log.trace = function(v:Dynamic, ?infos:Null<haxe.PosInfos>) {
@@ -122,8 +126,10 @@ final class Logs {
 			Sys.sleep(0.05);
 		}
 		__showing = true;
-		@:privateAccess
-		Sys.print([for(t in text) t.text].join(""));
+		var __line:String = [for(t in text) t.text].join("");
+		Sys.print(__line);
+		recent.push(__line);
+		if (recent.length > RECENT_MAX) recent.shift();
 		__showing = false;
 		#else
 		@:privateAccess
