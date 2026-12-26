@@ -98,6 +98,9 @@
 		</group>
 	</group>
 	<group name="MobileOptions" prefix="MobileOptions.">
+		<str id="openDataFolder-name">Open Data Folder</str>
+		<str id="openDataFolder-desc">Opens the engine folder (mods, songs, etc.) in your file manager.</str>
+
 		<str id="extraButtons-name">Pulsanti Extra</str>
 		<str id="extraButtons-desc">Seleziona quanti pulsanti extra preferisci avere sull'hitbox.</str>
 

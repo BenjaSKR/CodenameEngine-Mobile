@@ -35,12 +35,27 @@ class ZipFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 		this.modName = (modName == null) ? libName : modName;
 
 		zip = SysZip.openFromFile(basePath);
+
+		// Si TODO el zip esta dentro de una sola carpeta (Mod/data, Mod/songs...), se ignora esa carpeta raiz.
+		var rootDir:String = null;
+		var single:Bool = true;
+		for (entry in zip.entries) {
+			var slash:Int = entry.fileName.indexOf("/");
+			if (slash <= 0) { single = false; break; }
+			var top:String = entry.fileName.substr(0, slash + 1);
+			if (rootDir == null) rootDir = top;
+			else if (rootDir != top) { single = false; break; }
+		}
+		if (!single) rootDir = null;
+
 		for(entry in zip.entries) {
 			if (entry.fileName.length < 0 || entry.fileName.endsWith("/")) continue;
 
-			var name:String = entry.fileName.toLowerCase(); // calling .toLowerCase a million times is never the solution
-			lowerCaseAssets[name] = assets[name] = assets[entry.fileName] = entry;
-			nameMap.set(name, entry.fileName);
+			var fname:String = (rootDir != null) ? entry.fileName.substr(rootDir.length) : entry.fileName;
+			if (fname.length <= 0) continue;
+			var name:String = fname.toLowerCase(); // calling .toLowerCase a million times is never the solution
+			lowerCaseAssets[name] = assets[name] = assets[fname] = entry;
+			nameMap.set(name, fname);
 		}
 
 		super();
@@ -58,8 +73,7 @@ class ZipFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 		_videoExtensions = [Flags.VIDEO_EXT];
 		
 		videoCacheRemap = [];
-		for (entry in zip.entries) {
-			var name = entry.fileName.toLowerCase();
+		for (name in nameMap.keys()) {
 			if (_videoExtensions.contains(Path.extension(name))) getPath(prefix+name);
 		}
 

@@ -94,6 +94,9 @@
 	</group>
 
 	<group name="MobileOptions" prefix="MobileOptions.">
+		<str id="openDataFolder-name">Abrir carpeta de datos</str>
+		<str id="openDataFolder-desc">Abre la carpeta del motor (mods, canciones, etc.) en tu administrador de archivos.</str>
+
 		<str id="extraButtons-name">Botones Extra</str>
 		<str id="extraButtons-desc">Selecciona cuántos botones extra prefieres tener en el hitbox.</str>
 
