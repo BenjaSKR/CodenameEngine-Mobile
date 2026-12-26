@@ -54,12 +54,6 @@ class MobileOptions extends TreeMenuScreen
 		add(new ArrayOption(getNameID('hitboxMode'), getDescID('hitboxMode'), HitboxModes, HitboxModes, 'hitboxMode'));
 		add(new Checkbox(getNameID('hitboxPos'), getDescID('hitboxPos'), "hitboxPos"));
 		*/
-		#if android
-		add(new TextOption(getNameID('openDataFolder'), getDescID('openDataFolder'), '', () ->
-		{
-			funkin.backend.utils.native.Android.openFolder(mobile.backend.MobileUtil.getDirectory());
-		}));
-		#end
 		add(new NumOption(getNameID('hitboxAlpha'), getDescID('hitboxAlpha'), 0.0, 1.0, 0.1, "hitboxAlpha", (alpha:Float) ->
 		{
 			var hb = MusicBeatState.instance.mobileManager.hitbox;

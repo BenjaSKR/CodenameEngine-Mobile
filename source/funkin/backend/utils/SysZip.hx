@@ -18,9 +18,6 @@ class SysZip {
 
 	public var entries:List<SysZipEntry> = new List();
 
-	/** Bytes que hay antes del zip real (0 en un zip normal; >0 en un autoextraible). */
-	public var zipBase:Int = 0;
-
 	/**
 	 * Opens a zip from a specified path.
 	 * @param path Path to the zip file. (With the extension)
@@ -72,35 +69,19 @@ class SysZip {
 		}
 		
 		// --- locate End of Central Directory (EOCD) ---
-		var fileSize:Int = sys.FileSystem.stat(this.filePath).size;
-		var scanSize:Int = (65535 + 22 < fileSize) ? 65535 + 22 : fileSize;
-
+		var fileSize:Int = sys.FileSystem.stat(this.filePath).size; // probably need a better way to check the size of the file.
+		var scanSize:Int = (65535 < fileSize) ? 65535 : fileSize;
+		
+		// It seems this usually ends up being 0 anyways, but for cases where it might not be?? I'd just make sure. but Someone do some digging I don't know if this required.
 		fileInput.seek(fileSize - scanSize, SeekBegin);
-
+		
 		var buf = fileInput.read(scanSize);
 		var b = new haxe.io.BytesInput(buf);
-
-		// busca la firma 0x06054b50 desde el final (el zip puede tener comentario al final)
-		var eocd:Int = -1;
-		var i:Int = buf.length - 22;
-		while (i >= 0) {
-			if (buf.get(i) == 0x50 && buf.get(i + 1) == 0x4b && buf.get(i + 2) == 0x05 && buf.get(i + 3) == 0x06) { eocd = i; break; }
-			i--;
-		}
-		if (eocd < 0) throw 'No es un zip valido (no se encontro el final del directorio): $filePath';
-
-		b.position = eocd + 12;
-		var cdSize:Int = b.readInt32();
-		var cdOffset:Int = b.readInt32();
-
-		// Si el zip tiene algo pegado delante (autoextraible .exe renombrado a .zip), todos los offsets
-		// estan corridos por el tamano de ese programa.
-		var eocdAbs:Int = (fileSize - scanSize) + eocd;
-		zipBase = eocdAbs - cdSize - cdOffset;
-		if (zipBase < 0) zipBase = 0;
+		// I LOVE USING MAGIC NUMBERS AND FORGETTING WHAT THEY DO 🔥🔥🔥🔥🔥🔥
+		b.position = (buf.length - 22) + 16; // offset to start of central directory
 
 		// --- read central directory ---
-		fileInput.seek(cdOffset + zipBase, SeekBegin);
+		fileInput.seek(b.readInt32(), SeekBegin);
 		while (true) {
 			if (fileInput.readInt32() != 0x02014b50) break; // central dir file header signature
 
@@ -113,7 +94,7 @@ class SysZip {
 			var extraLen = fileInput.readUInt16();
 			var commentLen = fileInput.readUInt16();
 			fileInput.seek(8, SeekCur); // skip disk number/start attrs
-			var localHeaderOffset = fileInput.readInt32() + zipBase;
+			var localHeaderOffset = fileInput.readInt32();
 
 			var name = fileInput.read(nameLen).toString();
 

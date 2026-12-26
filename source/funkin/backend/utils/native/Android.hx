@@ -61,23 +61,6 @@ class Android
 		return false;
 	}
 
-	static var __folderFn:Dynamic = null;
-
-	/** Abre una carpeta en la app de archivos del telefono. `path` absoluta, o relativa a la carpeta del motor. */
-	public static function openFolder(path:String):Bool
-	{
-		try
-		{
-			if (path != null && !StringTools.startsWith(path, "/"))
-				path = mobile.backend.MobileUtil.getDirectory() + path;
-			if (__folderFn == null)
-				__folderFn = JNI.createStaticMethod("com/benjitaskr/lol/FolderUtil", "open", "(Ljava/lang/String;)Z");
-			return __folderFn(path) == true;
-		}
-		catch (e:Dynamic) {}
-		return false;
-	}
-
 	/** Marco de ventana nativo: no implementado; los scripts usan su escalado propio de respaldo. */
 	public static function setWindowFrame(scale:Float):Bool
 		return false;
